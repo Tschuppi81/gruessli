@@ -1,6 +1,6 @@
 # Grüessli
 
-A client-side postcard creator. Drop 1 to 20 photos onto the page, arrange them
+A client-side postcard creator https://gruessli.ch. Drop 1 to 20 photos onto the page, arrange them
 into an A6 grid, add a caption, and save the result as a print-ready PNG
 (300 dpi at A6 size). Everything runs in the browser — no server, no upload,
 no dependencies.
