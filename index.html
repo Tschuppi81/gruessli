@@ -4,8 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Postkarten kostenlos online gestalten · Grüessli</title>
-<meta name="description" content="Gestalte kostenlos persönliche Postkarten aus deinen Fotos – direkt im Browser, ohne Konto. Grüessli, der einfache Online-Postkarten-Generator.">
+<meta name="description" content="Gestalte kostenlos persönliche Postkarten aus deinen Fotos – direkt im Browser, ohne Konto, ohne Wasserzeichen. Grüessli, der einfache Online-Postkarten-Generator im A6-Format.">
 <link rel="canonical" href="https://gruessli.ch/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Grüessli",
+      "url": "https://gruessli.ch/",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web browser",
+      "inLanguage": ["de", "en"],
+      "description": "Kostenloser Online-Postkarten-Generator: Postkarten aus eigenen Fotos im A6-Format gestalten und als PNG herunterladen – ohne Konto und ohne Wasserzeichen.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CHF" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Ist Grüessli kostenlos?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Ja. Grüessli ist komplett gratis, ohne Konto und ohne Wasserzeichen. Du lädst deine fertige Postkarte direkt als PNG herunter." }
+        },
+        {
+          "@type": "Question",
+          "name": "Welches Format hat eine Postkarte?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Grüessli erstellt Postkarten im Standardformat A6 (148 × 105 mm quer oder 105 × 148 mm hoch) – passend zum klassischen Postkartenmass." }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie drucke ich die PNG-Datei richtig aus?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Lade die PNG-Datei herunter und drucke sie in Originalgrösse (100 %, ohne Skalierung) auf A6-Fotopapier, oder lass sie bei einem Fotodienst als Postkarte drucken." }
+        },
+        {
+          "@type": "Question",
+          "name": "Muss ich mich anmelden oder etwas installieren?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Nein. Grüessli läuft komplett im Browser. Deine Fotos bleiben auf deinem Gerät und werden nicht hochgeladen." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6.5' width='26' height='19' rx='2.5' fill='%23ffffff' stroke='%231d4f9f' stroke-width='1.6'/%3E%3Crect x='5.3' y='8.8' width='9.7' height='6.2' rx='1' fill='%235f8fd1'/%3E%3Crect x='17' y='8.8' width='9.7' height='6.2' rx='1' fill='%23e8995a'/%3E%3Crect x='5.3' y='17' width='9.7' height='6.2' rx='1' fill='%23a8c3a0'/%3E%3Crect x='17' y='17' width='9.7' height='6.2' rx='1' fill='%23e1b04a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -155,6 +197,16 @@ label.inline[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background-color .15s, border-color .15s; }
 }
+/* Explanatory + FAQ content below the editor: gives search engines real text
+   describing what the tool does, and helps first-time visitors. */
+.about { max-width: 760px; margin: 8px auto 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.about h2 { font-family: var(--font-display); font-size: clamp(20px, 3vw, 26px); font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 0 0 10px; display: block; }
+.about h3 { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--ink); margin: 22px 0 4px; }
+.about p { margin: 0 0 12px; color: var(--muted); max-width: 68ch; }
+.about ul { margin: 0 0 12px; padding-left: 1.25em; color: var(--muted); }
+.about li { margin: 4px 0; }
+.about .faq dt { font-weight: 600; color: var(--ink); margin-top: 16px; }
+.about .faq dd { margin: 4px 0 0; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -283,6 +335,39 @@ label.inline[hidden] { display: none; }
   </aside>
 </main>
 
+<section class="about" aria-labelledby="aboutH">
+  <h2 id="aboutH" data-i18n="aboutH">Kostenlos Postkarten online gestalten</h2>
+  <p data-i18n="aboutP1">Mit Grüessli gestaltest du in wenigen Minuten eine persönliche Postkarte aus deinen eigenen Fotos – gratis, ohne Anmeldung und ohne Wasserzeichen. Alles läuft direkt im Browser: Deine Bilder bleiben auf deinem Gerät und werden nicht hochgeladen.</p>
+  <p data-i18n="aboutP2">Lade ein oder mehrere Fotos hoch, ordne sie automatisch oder von Hand an, wähle Hintergrund und Beschriftung – und lade deine fertige Postkarte im A6-Format als PNG herunter, bereit zum Ausdrucken oder zum Bestellen bei einem Fotodienst.</p>
+
+  <h3 data-i18n="stepsH">So einfach geht's</h3>
+  <ul>
+    <li data-i18n="step1">Fotos hinzufügen – per Button oder einfach auf die Seite ziehen.</li>
+    <li data-i18n="step2">Layout, Hintergrund und Beschriftung nach Wunsch anpassen.</li>
+    <li data-i18n="step3">Als PNG speichern und ausdrucken oder verschicken.</li>
+  </ul>
+
+  <h3 data-i18n="whyH">Warum Grüessli?</h3>
+  <ul>
+    <li data-i18n="why1">Komplett kostenlos und ohne Konto.</li>
+    <li data-i18n="why2">Direkter A6-Download als PNG, ohne Wasserzeichen.</li>
+    <li data-i18n="why3">Deine Fotos bleiben auf deinem Gerät – nichts wird hochgeladen.</li>
+    <li data-i18n="why4">Funktioniert auf Handy, Tablet und Computer.</li>
+  </ul>
+
+  <h3 data-i18n="faqH">Häufige Fragen</h3>
+  <dl class="faq">
+    <dt data-i18n="faqQ1">Ist Grüessli kostenlos?</dt>
+    <dd data-i18n="faqA1">Ja. Grüessli ist komplett gratis, ohne Konto und ohne Wasserzeichen. Du lädst deine fertige Postkarte direkt als PNG herunter.</dd>
+    <dt data-i18n="faqQ2">Welches Format hat eine Postkarte?</dt>
+    <dd data-i18n="faqA2">Grüessli erstellt Postkarten im Standardformat A6 (148 × 105 mm quer oder 105 × 148 mm hoch) – passend zum klassischen Postkartenmass.</dd>
+    <dt data-i18n="faqQ3">Wie drucke ich die PNG-Datei richtig aus?</dt>
+    <dd data-i18n="faqA3">Lade die PNG-Datei herunter und drucke sie in Originalgrösse (100 %, ohne Skalierung) auf A6-Fotopapier, oder lass sie bei einem Fotodienst als Postkarte drucken.</dd>
+    <dt data-i18n="faqQ4">Muss ich mich anmelden oder etwas installieren?</dt>
+    <dd data-i18n="faqA4">Nein. Grüessli läuft komplett im Browser. Deine Fotos bleiben auf deinem Gerät und werden nicht hochgeladen.</dd>
+  </dl>
+</section>
+
 <script>
   // Server fills __APP_VERSION__ from package.json; hide the version if the
   // page is viewed straight from disk (placeholder left unsubstituted).
@@ -371,7 +456,28 @@ import { arrange, fallbackRects } from "./layout.js";
       rangeSquare: "Eckig",
       swWhite: "Weiss", swSand: "Sand", swBlack: "Schwarz", swNavy: "Marineblau", swSage: "Salbeigrün", swRose: "Rosé", swLightBlue: "Hellblau",
       bgOf: function (v) { return "Hintergrund " + v.name; },
-      customBg: "Eigene Hintergrundfarbe"
+      customBg: "Eigene Hintergrundfarbe",
+      aboutH: "Kostenlos Postkarten online gestalten",
+      aboutP1: "Mit Grüessli gestaltest du in wenigen Minuten eine persönliche Postkarte aus deinen eigenen Fotos – gratis, ohne Anmeldung und ohne Wasserzeichen. Alles läuft direkt im Browser: Deine Bilder bleiben auf deinem Gerät und werden nicht hochgeladen.",
+      aboutP2: "Lade ein oder mehrere Fotos hoch, ordne sie automatisch oder von Hand an, wähle Hintergrund und Beschriftung – und lade deine fertige Postkarte im A6-Format als PNG herunter, bereit zum Ausdrucken oder zum Bestellen bei einem Fotodienst.",
+      stepsH: "So einfach geht's",
+      step1: "Fotos hinzufügen – per Button oder einfach auf die Seite ziehen.",
+      step2: "Layout, Hintergrund und Beschriftung nach Wunsch anpassen.",
+      step3: "Als PNG speichern und ausdrucken oder verschicken.",
+      whyH: "Warum Grüessli?",
+      why1: "Komplett kostenlos und ohne Konto.",
+      why2: "Direkter A6-Download als PNG, ohne Wasserzeichen.",
+      why3: "Deine Fotos bleiben auf deinem Gerät – nichts wird hochgeladen.",
+      why4: "Funktioniert auf Handy, Tablet und Computer.",
+      faqH: "Häufige Fragen",
+      faqQ1: "Ist Grüessli kostenlos?",
+      faqA1: "Ja. Grüessli ist komplett gratis, ohne Konto und ohne Wasserzeichen. Du lädst deine fertige Postkarte direkt als PNG herunter.",
+      faqQ2: "Welches Format hat eine Postkarte?",
+      faqA2: "Grüessli erstellt Postkarten im Standardformat A6 (148 × 105 mm quer oder 105 × 148 mm hoch) – passend zum klassischen Postkartenmass.",
+      faqQ3: "Wie drucke ich die PNG-Datei richtig aus?",
+      faqA3: "Lade die PNG-Datei herunter und drucke sie in Originalgrösse (100 %, ohne Skalierung) auf A6-Fotopapier, oder lass sie bei einem Fotodienst als Postkarte drucken.",
+      faqQ4: "Muss ich mich anmelden oder etwas installieren?",
+      faqA4: "Nein. Grüessli läuft komplett im Browser. Deine Fotos bleiben auf deinem Gerät und werden nicht hochgeladen."
     },
     en: {
       pageTitle: "Grüessli · Create postcards for free",
@@ -445,7 +551,28 @@ import { arrange, fallbackRects } from "./layout.js";
       rangeSquare: "Square",
       swWhite: "White", swSand: "Sand", swBlack: "Black", swNavy: "Navy", swSage: "Sage", swRose: "Rose", swLightBlue: "Light blue",
       bgOf: function (v) { return "Background " + v.name; },
-      customBg: "Custom background color"
+      customBg: "Custom background color",
+      aboutH: "Create postcards online for free",
+      aboutP1: "With Grüessli you can design a personal postcard from your own photos in just a few minutes – free, with no sign-up and no watermark. Everything runs right in your browser: your images stay on your device and are never uploaded.",
+      aboutP2: "Add one or more photos, arrange them automatically or by hand, pick a background and caption – then download your finished postcard in A6 format as a PNG, ready to print or to order from a photo service.",
+      stepsH: "How it works",
+      step1: "Add photos – with the button or by dragging them onto the page.",
+      step2: "Adjust layout, background and caption to taste.",
+      step3: "Save as PNG, then print or send it.",
+      whyH: "Why Grüessli?",
+      why1: "Completely free and no account needed.",
+      why2: "Direct A6 download as PNG, with no watermark.",
+      why3: "Your photos stay on your device – nothing is uploaded.",
+      why4: "Works on phone, tablet and computer.",
+      faqH: "Frequently asked questions",
+      faqQ1: "Is Grüessli free?",
+      faqA1: "Yes. Grüessli is completely free, with no account and no watermark. You download your finished postcard directly as a PNG.",
+      faqQ2: "What size is a postcard?",
+      faqA2: "Grüessli creates postcards in the standard A6 size (148 × 105 mm landscape or 105 × 148 mm portrait) – the classic postcard format.",
+      faqQ3: "How do I print the PNG file correctly?",
+      faqA3: "Download the PNG and print it at original size (100 %, no scaling) on A6 photo paper, or have it printed as a postcard by a photo service.",
+      faqQ4: "Do I need to sign up or install anything?",
+      faqA4: "No. Grüessli runs entirely in your browser. Your photos stay on your device and are never uploaded."
     }
   };
   var lang = "de";
