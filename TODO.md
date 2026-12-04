@@ -14,18 +14,11 @@ label removed in 9f8a55f).
 - [ ] Set the gruessli.ch zone **SSL/TLS mode = Full** (match tastenfuchs; not
       Flexible — avoids a redirect loop since Caddy terminates TLS). *(Verify;
       edge→tunnel is HTTP so it may be moot, but set it to match tastenfuchs.)*
-- [ ] **Fix the apex** `gruessli.ch` — currently no A/AAAA/CNAME record, so bare
-      domain errors out. Resolve together with the www decision below:
-- [ ] Decide **apex vs www**: either
-      - serve the apex (add a `gruessli.ch` public hostname **and** add the domain
-        to `apps/gruessli.yml` so Caddy answers for it), or
-      - redirect `apex → www` (or `www → apex`) via a Cloudflare redirect rule.
-- [ ] **Redeploy** — live build is stale. Full deploy to wire up Caddy +
-      Let's Encrypt cert (and ship the latest build):
-      `ansible-playbook -i inventory/hosts.yml playbooks/deploy-app.yml -e app_name=gruessli`
-      (no `skip_proxy` this time).
-- [ ] Visit the chosen canonical URL, create a postcard, confirm the counter
-      ticks up — and confirm the stale `(examples)` label is gone.
+- [x] **Fix the apex** `gruessli.ch` — bare domain now serves the app (HTTP 200).
+      *(Verified live 2026-12-04.)*
+- [x] Decide **apex vs www**: apex is canonical and `www.gruessli.ch` 301-redirects
+      to it (matches `<link rel=canonical href="https://gruessli.ch/">`).
+      *(Verified live 2026-12-04: www → 301 → apex.)*
 - [x] Add **gruessli.ch** as a zone in Cloudflare (same account as tastenfuchs).
 - [x] At **Infomaniak**, point gruessli.ch's **nameservers** to the two
       Cloudflare nameservers (NS now `houston`/`coco`.ns.cloudflare.com).
@@ -40,6 +33,30 @@ label removed in 9f8a55f).
       header span + rows/cols `<select>`) — `getElementById` returned the span,
       so the rows/cols control never wired up. Renamed the span to `photoCount`
       and the select/state to `lineCount`.
+
+## SEO
+Done in-repo (2026-12-04):
+- [x] Real `/robots.txt` (text/plain, `Disallow: /api/`, links the sitemap) and
+      `/sitemap.xml` (lists the canonical apex). Previously every path — robots
+      and sitemap included — returned the app HTML with a 200.
+- [x] Unknown paths now return a real **404** instead of a soft-200 copy of the
+      app, so Google can't index an unbounded space of duplicate URLs.
+- [x] JSON-LD structured data (`WebApplication` + `FAQPage`) in `index.html`.
+      (Social meta — Open Graph / Twitter — intentionally left out.)
+- [x] Explanatory **about + FAQ** content section below the editor (bilingual via
+      the existing i18n dict) so the page has real text, not just UI.
+
+Still open (not doable from the repo / bigger changes):
+- [x] **Google Search Console**: add the gruessli.ch property, submit
+      `https://gruessli.ch/sitemap.xml`, and use URL inspection to confirm the
+      rendered HTML + indexing. This is the main reason it may be "not indexed"
+      yet — a new site simply hasn't been crawled/registered.
+- [ ] **hreflang / separate language URLs**: DE/EN is a client-side JS toggle on
+      one URL, so EN can't rank separately. To fix, serve real `/de` and `/en`
+      (server picks the lang, sets `<html lang>` + reciprocal `hreflang` tags)
+      rather than switching in the browser. Architectural — its own task.
+- [ ] A couple of inbound links (the "Signale von aussen") help a brand-new
+      domain get discovered and build trust.
 
 ## Nice-to-have
 - [x] Desktop: keep the postcard visible while the controls menu scrolls. The
