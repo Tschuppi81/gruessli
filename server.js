@@ -15,6 +15,10 @@ const PORT = Number(process.env.PORT || 80)
 const DATA_DIR = process.env.DATA_DIR || '/data'
 const COUNT_FILE = join(DATA_DIR, 'count.json')
 
+// Canonical origin, used in robots.txt and sitemap.xml. The site is served on
+// the bare apex (www → apex is a 301 at the edge), matching <link rel=canonical>.
+const ORIGIN = process.env.ORIGIN || 'https://gruessli.ch'
+
 // Per-IP rate limit for the increment endpoint: at most RATE_MAX increments
 // per RATE_WINDOW_MS, using a fixed window. This caps how far any single
 // client can distort the counter; it is not real authentication (the endpoint
@@ -66,6 +70,27 @@ const VERSION = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf8')
 const INDEX_HTML = readFileSync(join(__dirname, 'index.html'), 'utf8')
   .replaceAll('__APP_VERSION__', VERSION)
 const LAYOUT_JS = readFileSync(join(__dirname, 'layout.js'))
+
+// robots.txt: allow everything, keep the counter API out of the crawl, and
+// point crawlers at the sitemap. Served as text/plain so Google can parse it
+// (previously every path returned the app HTML, which is not a valid robots).
+const ROBOTS_TXT = `User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: ${ORIGIN}/sitemap.xml
+`
+
+// Minimal sitemap: a single-page site, so just the canonical home URL.
+const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${ORIGIN}/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`
 
 // In-memory counter, loaded once at startup and persisted on every increment.
 let count = 0
@@ -126,14 +151,32 @@ const server = createServer(async (req, res) => {
     return res.end(LAYOUT_JS)
   }
 
+  if (url === '/robots.txt') {
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' })
+    return res.end(ROBOTS_TXT)
+  }
+
+  if (url === '/sitemap.xml') {
+    res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8' })
+    return res.end(SITEMAP_XML)
+  }
+
   if (url === '/healthz') {
     res.writeHead(200, { 'content-type': 'text/plain' })
     return res.end('ok')
   }
 
-  // Everything else serves the app (single-page static site).
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
-  res.end(INDEX_HTML)
+  // The app is a single page. Serve it on the canonical home URL only; every
+  // other path is a real 404 so crawlers don't index an infinite space of
+  // soft-200 duplicates (each unknown URL used to return the full app).
+  if (url === '/' || url === '/index.html') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+    return res.end(INDEX_HTML)
+  }
+
+  res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' })
+  res.end('<!doctype html><meta charset="utf-8"><title>404 · Grüessli</title>' +
+    '<p>Diese Seite gibt es nicht. <a href="/">Zurück zu Grüessli</a></p>')
 })
 
 // Only bind a port when run directly (`node server.js`); importing the module
