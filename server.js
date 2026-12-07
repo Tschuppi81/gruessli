@@ -71,12 +71,17 @@ const INDEX_HTML = readFileSync(join(__dirname, 'index.html'), 'utf8')
   .replaceAll('__APP_VERSION__', VERSION)
 const LAYOUT_JS = readFileSync(join(__dirname, 'layout.js'))
 
-// robots.txt: allow everything, keep the counter API out of the crawl, and
-// point crawlers at the sitemap. Served as text/plain so Google can parse it
-// (previously every path returned the app HTML, which is not a valid robots).
+// robots.txt: allow the whole site and point crawlers at the sitemap. Served as
+// text/plain so Google can parse it (previously every path returned the app
+// HTML, which is not a valid robots).
+//
+// We deliberately do NOT Disallow /api/ here. A Disallow only stops crawling, it
+// does not remove an already-indexed URL from the index — and because the URL is
+// then uncrawlable, Google can never see that it should be dropped. /api/count
+// had been indexed, so instead we let it be crawled and serve it an
+// `X-Robots-Tag: noindex` header (below), which tells Google to drop it.
 const ROBOTS_TXT = `User-agent: *
 Allow: /
-Disallow: /api/
 
 Sitemap: ${ORIGIN}/sitemap.xml
 `
@@ -131,6 +136,9 @@ const server = createServer(async (req, res) => {
   const url = (req.url || '/').split('?')[0]
 
   if (url === '/api/count') {
+    // The counter API is not a page. Keep it out of search results: it is
+    // crawlable (so Google can read this header) but must never be indexed.
+    res.setHeader('x-robots-tag', 'noindex')
     if (req.method === 'GET') return sendJson(res, 200, { count })
     if (req.method === 'POST') {
       const retry = rateLimited(clientIp(req))

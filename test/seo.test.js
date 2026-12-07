@@ -40,6 +40,27 @@ test('sitemap.xml is XML and lists the canonical home URL', async () => {
   assert.match(body, /<loc>https:\/\/gruessli\.ch\/<\/loc>/)
 })
 
+test('robots.txt does not block the counter API (it is crawlable + noindex)', async () => {
+  const res = await fetch(base + '/robots.txt')
+  const body = await res.text()
+  assert.doesNotMatch(body, /Disallow: \/api/)
+})
+
+test('the counter API is served noindex so Google drops it from the index', async () => {
+  // GET, the POST responses, and the 405 all carry the header: set once, before
+  // the method is handled. A noindex that Google can crawl is what actually
+  // removes the URL from the index — a robots.txt Disallow cannot.
+  const get = await fetch(base + '/api/count')
+  assert.equal(get.headers.get('x-robots-tag'), 'noindex')
+
+  const post = await fetch(base + '/api/count', { method: 'POST' })
+  assert.equal(post.headers.get('x-robots-tag'), 'noindex')
+
+  const other = await fetch(base + '/api/count', { method: 'PUT' })
+  assert.equal(other.status, 405)
+  assert.equal(other.headers.get('x-robots-tag'), 'noindex')
+})
+
 test('unknown paths return a real 404, not the app', async () => {
   const res = await fetch(base + '/no-such-page')
   assert.equal(res.status, 404)
