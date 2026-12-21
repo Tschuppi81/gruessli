@@ -9,6 +9,7 @@ import { readFile, writeFile, rename, mkdir } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { I18N } from './i18n.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT || 80)
@@ -65,11 +66,124 @@ setInterval(() => {
 // App version, read from package.json so it stays single-source.
 const VERSION = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf8')).version
 
-// Serve the static assets from memory — they never change at runtime.
-// The index's __APP_VERSION__ placeholder is filled in once at startup.
-const INDEX_HTML = readFileSync(join(__dirname, 'index.html'), 'utf8')
-  .replaceAll('__APP_VERSION__', VERSION)
+// Static ES-module assets, served from memory — they never change at runtime.
+// The browser imports both of these from the inline app module.
 const LAYOUT_JS = readFileSync(join(__dirname, 'layout.js'))
+const I18N_JS = readFileSync(join(__dirname, 'i18n.js'))
+
+// The single index.html is a template: __APP_VERSION__ is filled once, then it
+// is server-rendered into one fully-localized page per language (renderPage).
+const INDEX_TEMPLATE = readFileSync(join(__dirname, 'index.html'), 'utf8')
+  .replaceAll('__APP_VERSION__', VERSION)
+
+// Escape text / attribute values spliced into the HTML from the string table.
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escAttr = (s) => esc(s).replace(/"/g, '&quot;')
+
+// Replace an attribute if the tag already has it, otherwise add it before '>'.
+// The replacements use function form so a literal '$' in `value` (a price like
+// "$5", say) is inserted verbatim rather than read as a String.replace special.
+function setAttr(tag, name, value) {
+  const re = new RegExp(`\\s${name}="[^"]*"`)
+  const attr = ` ${name}="${value}"`
+  return re.test(tag) ? tag.replace(re, () => attr) : tag.replace(/>$/, () => attr + '>')
+}
+
+// Localized JSON-LD (WebApplication + FAQPage), built from the same strings the
+// page renders so the structured data can never contradict the visible content.
+function jsonLd(lang) {
+  const tr = (key) => { const v = I18N[lang][key]; return v == null ? I18N.de[key] : v }
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: 'Grüessli',
+        url: `${ORIGIN}/${lang}`,
+        applicationCategory: 'DesignApplication',
+        operatingSystem: 'Web browser',
+        inLanguage: lang,
+        description: tr('metaDescription'),
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [1, 2, 3, 4].map((i) => ({
+          '@type': 'Question',
+          name: tr('faqQ' + i),
+          acceptedAnswer: { '@type': 'Answer', text: tr('faqA' + i) },
+        })),
+      },
+    ],
+  }
+  return JSON.stringify(graph, null, 2)
+}
+
+// Render the template into one fully-localized, crawlable page. Every data-i18n*
+// element is filled from the table (so the served HTML — not just the rendered
+// DOM — is in the right language), and the head carries the per-language title,
+// description, self-canonical and reciprocal hreflang cluster (x-default → de).
+function renderPage(lang) {
+  const tr = (key) => { const v = I18N[lang][key]; return v == null ? I18N.de[key] : v }
+  let html = INDEX_TEMPLATE
+
+  // All replacements below use function form so a literal '$' anywhere in the
+  // localized strings (title, description, JSON-LD) is emitted verbatim rather
+  // than interpreted as a String.replace special ($&, $1, …).
+  html = html.replace('<html lang="de">', () => `<html lang="${lang}">`)
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(tr('pageTitle'))}</title>`)
+  html = html.replace(/<meta name="description" content="[\s\S]*?">/,
+    () => `<meta name="description" content="${escAttr(tr('metaDescription'))}">`)
+
+  const headLinks = [
+    `<link rel="canonical" href="${ORIGIN}/${lang}">`,
+    `<link rel="alternate" hreflang="de" href="${ORIGIN}/de">`,
+    `<link rel="alternate" hreflang="en" href="${ORIGIN}/en">`,
+    `<link rel="alternate" hreflang="x-default" href="${ORIGIN}/de">`,
+  ].join('\n')
+  html = html.replace(/<link rel="canonical"[^>]*>/, () => headLinks)
+
+  html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    () => `<script type="application/ld+json">\n${jsonLd(lang)}\n</script>`)
+
+  // Body text: data-i18n sits on leaf elements (inner text has no child tags).
+  html = html.replace(/<(\w+)([^>]*\sdata-i18n="(\w+)"[^>]*)>([^<]*)<\/\1>/g,
+    (m, tag, attrs, key) => `<${tag}${attrs}>${esc(tr(key))}</${tag}>`)
+
+  // Localized attributes.
+  html = html.replace(/<\w+[^>]*\sdata-i18n-ph="(\w+)"[^>]*>/g,
+    (tag, key) => setAttr(tag, 'placeholder', escAttr(tr(key))))
+  html = html.replace(/<\w+[^>]*\sdata-i18n-aria="(\w+)"[^>]*>/g,
+    (tag, key) => setAttr(tag, 'aria-label', escAttr(tr(key))))
+
+  return html
+}
+
+// Pre-rendered pages, built once at startup.
+const PAGES = { de: renderPage('de'), en: renderPage('en') }
+
+// Pick the best supported language from an Accept-Language header (honouring
+// q-values); defaults to German when neither language is requested.
+function pickLang(header) {
+  const prefs = String(header || '')
+    .split(',')
+    .map((part) => {
+      const [tag, ...params] = part.trim().split(';')
+      let q = 1
+      for (const p of params) {
+        const m = p.trim().match(/^q=([0-9.]+)$/)
+        if (m) q = parseFloat(m[1])
+      }
+      return { tag: tag.toLowerCase(), q }
+    })
+    .filter((p) => p.tag && p.q > 0) // q=0 means "explicitly not acceptable"
+    .sort((a, b) => b.q - a.q)
+  for (const p of prefs) {
+    if (p.tag === 'en' || p.tag.startsWith('en-')) return 'en'
+    if (p.tag === 'de' || p.tag.startsWith('de-')) return 'de'
+  }
+  return 'de'
+}
 
 // robots.txt: allow the whole site and point crawlers at the sitemap. Served as
 // text/plain so Google can parse it (previously every path returned the app
@@ -86,14 +200,18 @@ Allow: /
 Sitemap: ${ORIGIN}/sitemap.xml
 `
 
-// Minimal sitemap: a single-page site, so just the canonical home URL.
+// Sitemap: one entry per language page, each declaring the full set of
+// hreflang alternates (including x-default) so Google reads them as one cluster.
 const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${ORIGIN}/</loc>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${['de', 'en'].map((lang) => `  <url>
+    <loc>${ORIGIN}/${lang}</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="${ORIGIN}/de"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/de"/>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-  </url>
+  </url>`).join('\n')}
 </urlset>
 `
 
@@ -159,6 +277,11 @@ const server = createServer(async (req, res) => {
     return res.end(LAYOUT_JS)
   }
 
+  if (url === '/i18n.js') {
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' })
+    return res.end(I18N_JS)
+  }
+
   if (url === '/robots.txt') {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' })
     return res.end(ROBOTS_TXT)
@@ -174,12 +297,22 @@ const server = createServer(async (req, res) => {
     return res.end('ok')
   }
 
-  // The app is a single page. Serve it on the canonical home URL only; every
-  // other path is a real 404 so crawlers don't index an infinite space of
-  // soft-200 duplicates (each unknown URL used to return the full app).
-  if (url === '/' || url === '/index.html') {
+  // Language pages: the real, crawlable, self-canonical URLs. Each is fully
+  // rendered in its language with reciprocal hreflang, so /de and /en rank
+  // independently. Every other path is a real 404 (below) so crawlers don't
+  // index an unbounded space of soft-200 duplicates.
+  if (url === '/de' || url === '/en') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
-    return res.end(INDEX_HTML)
+    return res.end(PAGES[url.slice(1)])
+  }
+
+  // The bare home and legacy /index.html negotiate the visitor's language and
+  // redirect to it. 302 (not 301): the best target depends on the request, so it
+  // must not be cached as permanent; Vary flags that the choice turns on the
+  // Accept-Language header.
+  if (url === '/' || url === '/index.html') {
+    res.writeHead(302, { location: '/' + pickLang(req.headers['accept-language']), vary: 'Accept-Language' })
+    return res.end()
   }
 
   res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' })
@@ -195,4 +328,4 @@ if (isMain) {
   server.listen(PORT, () => log(`Grüessli listening on :${PORT}`))
 }
 
-export { server, rateLimited, clientIp, hits, RATE_MAX, RATE_WINDOW_MS, COUNT_FILE }
+export { server, rateLimited, clientIp, hits, RATE_MAX, RATE_WINDOW_MS, COUNT_FILE, renderPage, pickLang, PAGES }

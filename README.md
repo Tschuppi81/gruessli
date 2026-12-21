@@ -50,6 +50,23 @@ A tiny zero-dependency Node server (`server.js`) serves the page and a counter A
 The count is stored in `count.json` under `DATA_DIR` (a Docker named volume in
 production), written atomically so it survives restarts and redeploys.
 
+## Languages
+
+German and English each have their own real URL so they can be indexed and rank
+separately:
+
+- `GET /de`, `GET /en` → the page fully rendered in that language (`<html lang>`,
+  title, meta description, body text and JSON-LD), with a self-referential
+  `<link rel="canonical">` and the reciprocal `hreflang` cluster (`de`, `en`,
+  `x-default` → `/de`). `sitemap.xml` lists both with the same alternates.
+- `GET /` (and `/index.html`) → `302` to `/de` or `/en`, chosen from the
+  visitor's `Accept-Language` (German default), with `Vary: Accept-Language`.
+
+The strings live in `i18n.js`, imported both by the browser (the in-page DE/EN
+toggle) and by the server, which server-renders each page from the same table —
+so the two can't drift. The toggle switches language without a reload (it updates
+the URL via `history.pushState`), keeping any in-progress postcard.
+
 ## Deployment
 
 Deployed from the [homelab-infra](https://github.com/Tschuppi81/homelab-infra)

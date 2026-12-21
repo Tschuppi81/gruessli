@@ -379,204 +379,15 @@ label.inline[hidden] { display: none; }
 
 <script type="module">
 import { arrange, fallbackRects } from "./layout.js";
+import { I18N } from "./i18n.js";
 (function () {
   "use strict";
 
-  /* ---------- i18n (German default, English optional) ---------- */
-  var I18N = {
-    de: {
-      pageTitle: "Grüessli · Postkarten kostenlos gestalten",
-      subtitle: "Kreiere eine Postkarte und sende ein Grüessli aus den Ferien oder eifach um eine Freude zu machen!",
-      madeLabel: "Postkarten erstellt",
-      postcardPreview: "Postkarten-Vorschau",
-      hint: "Hochformat-Fotos erhalten hohe Zellen, Querformat-Fotos breite. Ziehe ein Foto, um es in seiner Zelle zu verschieben, und scrolle darüber zum Zoomen. Um zwei Fotos zu tauschen, ziehe den gepunkteten Griff in der Ecke eines Fotos auf ein anderes. Lege Bilddateien irgendwo auf der Seite ab, um sie hinzuzufügen.",
-      photos: "Fotos",
-      addPhotos: "Fotos hinzufügen",
-      clearAll: "Alle löschen",
-      undoAria: "Letzte Änderung rückgängig machen",
-      zoomLabel: "Ausgewähltes Foto zoomen",
-      layout: "Layout",
-      orientation: "A6-Ausrichtung",
-      fmtAuto: "Automatisch, passend zu deinen Fotos",
-      fmtLand: "Querformat, 148 × 105 mm",
-      fmtPort: "Hochformat, 105 × 148 mm",
-      arrangeIn: "Anordnen in",
-      arrAuto: "Automatisch, nach Fotoformen",
-      arrRows: "Reihen",
-      arrCols: "Spalten",
-      rowsCols: "Anzahl Reihen oder Spalten",
-      auto: "Automatisch",
-      spacing: "Abstand zwischen Fotos",
-      borderWidth: "Rand",
-      rounded: "Abgerundete Ecken",
-      look: "Gestaltung",
-      background: "Hintergrund",
-      captionLabel: "Beschriftung (optional)",
-      captionPh: "Grüsse vom Vierwaldstättersee",
-      captionStyle: "Schriftstil",
-      fontCaveat: "Handschrift",
-      fontPatrick: "Handgedruckt",
-      fontAmatic: "Schmal gezeichnet",
-      fontFredoka: "Rund & freundlich",
-      fontPlayfair: "Elegant",
-      fontPacifico: "Pinselschrift",
-      capAutoColor: "Textfarbe automatisch",
-      capColorLabel: "Textfarbe",
-      capOutline: "Kontur (heller Rand)",
-      capBox: "Rahmen um den Text",
-      capBoxColorLabel: "Rahmenfarbe",
-      capFill: "Rahmen füllen",
-      capFillColorLabel: "Füllfarbe",
-      capPlace: "Platzierung",
-      capTop: "Oben (automatisch)",
-      capBottom: "Unten (automatisch)",
-      capFloat: "Frei über dem Bild",
-      capRotate: "Drehung",
-      capDragHint: "Tipp: Ziehe die Beschriftung direkt auf dem Bild an die gewünschte Stelle.",
-      saveBtn: "Als PNG speichern",
-      dropLabel: "Fotos hier ablegen zum Hinzufügen",
-      notImages: "Diese Dateien sind keine Bilder.",
-      loading: function (v) { return "Lade " + v.n + (v.n === 1 ? " Foto…" : " Fotos…"); },
-      notAdded: function (v) { return v.n + " nicht hinzugefügt (Limit ist " + v.max + ")"; },
-      couldNotRead: function (v) { return v.n + (v.n === 1 ? " konnte" : " konnten") + " nicht gelesen werden"; },
-      swapped: function (v) { return "Foto " + v.a + " und Foto " + v.b + " getauscht."; },
-      undid: "Letzte Änderung rückgängig gemacht.",
-      selectPhoto: function (v) { return "Foto " + v.n + " auswählen"; },
-      movePhotoEarlier: function (v) { return "Foto " + v.n + " an die vorherige Stelle schieben"; },
-      removePhoto: function (v) { return "Foto " + v.n + " entfernen"; },
-      movePhotoLater: function (v) { return "Foto " + v.n + " an die nächste Stelle schieben"; },
-      undo: "Rückgängig",
-      undoN: function (v) { return "Rückgängig (" + v.n + ")"; },
-      nextArr: "Nächste Anordnung",
-      nextArrN: function (v) { return "Nächste Anordnung (" + v.i + " von " + v.n + ")"; },
-      emptyCanvas: "Füge Fotos hinzu, um deine Postkarte zu beginnen",
-      saveFail: "Bild konnte nicht erstellt werden. Versuche eine kleinere Kartengrösse.",
-      saved: function (v) { return "postcard.png gespeichert (" + v.w + " × " + v.h + " px, 300 dpi in Druckgrösse)."; },
-      rangeNone: "Kein",
-      rangeSquare: "Eckig",
-      swWhite: "Weiss", swSand: "Sand", swBlack: "Schwarz", swNavy: "Marineblau", swSage: "Salbeigrün", swRose: "Rosé", swLightBlue: "Hellblau",
-      bgOf: function (v) { return "Hintergrund " + v.name; },
-      customBg: "Eigene Hintergrundfarbe",
-      aboutH: "Kostenlos Postkarten online gestalten",
-      aboutP1: "Mit Grüessli gestaltest du in wenigen Minuten eine persönliche Postkarte aus deinen eigenen Fotos – gratis, ohne Anmeldung und ohne Wasserzeichen. Alles läuft direkt im Browser: Deine Bilder bleiben auf deinem Gerät und werden nicht hochgeladen.",
-      aboutP2: "Lade ein oder mehrere Fotos hoch, ordne sie automatisch oder von Hand an, wähle Hintergrund und Beschriftung – und lade deine fertige Postkarte im A6-Format als PNG herunter, bereit zum Ausdrucken oder zum Bestellen bei einem Fotodienst.",
-      stepsH: "So einfach geht's",
-      step1: "Fotos hinzufügen – per Button oder einfach auf die Seite ziehen.",
-      step2: "Layout, Hintergrund und Beschriftung nach Wunsch anpassen.",
-      step3: "Als PNG speichern und ausdrucken oder verschicken.",
-      whyH: "Warum Grüessli?",
-      why1: "Komplett kostenlos und ohne Konto.",
-      why2: "Direkter A6-Download als PNG, ohne Wasserzeichen.",
-      why3: "Deine Fotos bleiben auf deinem Gerät – nichts wird hochgeladen.",
-      why4: "Funktioniert auf Handy, Tablet und Computer.",
-      faqH: "Häufige Fragen",
-      faqQ1: "Ist Grüessli kostenlos?",
-      faqA1: "Ja. Grüessli ist komplett gratis, ohne Konto und ohne Wasserzeichen. Du lädst deine fertige Postkarte direkt als PNG herunter.",
-      faqQ2: "Welches Format hat eine Postkarte?",
-      faqA2: "Grüessli erstellt Postkarten im Standardformat A6 (148 × 105 mm quer oder 105 × 148 mm hoch) – passend zum klassischen Postkartenmass.",
-      faqQ3: "Wie drucke ich die PNG-Datei richtig aus?",
-      faqA3: "Lade die PNG-Datei herunter und drucke sie in Originalgrösse (100 %, ohne Skalierung) auf A6-Fotopapier, oder lass sie bei einem Fotodienst als Postkarte drucken.",
-      faqQ4: "Muss ich mich anmelden oder etwas installieren?",
-      faqA4: "Nein. Grüessli läuft komplett im Browser. Deine Fotos bleiben auf deinem Gerät und werden nicht hochgeladen."
-    },
-    en: {
-      pageTitle: "Grüessli · Create postcards for free",
-      subtitle: "Create a postcard and send a 'Grüessli' — Swiss German for a little hello — from your holidays, or simply to bring someone joy!",
-      madeLabel: "postcards created",
-      postcardPreview: "Postcard preview",
-      hint: "Portrait photos get tall cells and landscape photos get wide ones. Drag a photo to reposition it inside its cell and scroll over it to zoom. To swap two photos, drag the dotted handle in a photo's corner onto another photo. Drop image files anywhere on the page to add them.",
-      photos: "Photos",
-      addPhotos: "Add photos",
-      clearAll: "Clear all",
-      undoAria: "Undo last change",
-      zoomLabel: "Zoom selected photo",
-      layout: "Layout",
-      orientation: "A6 orientation",
-      fmtAuto: "Auto, matches your photos",
-      fmtLand: "Landscape, 148 × 105 mm",
-      fmtPort: "Portrait, 105 × 148 mm",
-      arrangeIn: "Arrange in",
-      arrAuto: "Auto, follows photo shapes",
-      arrRows: "Rows",
-      arrCols: "Columns",
-      rowsCols: "Number of rows or columns",
-      auto: "Auto",
-      spacing: "Space between photos",
-      borderWidth: "Border",
-      rounded: "Rounded corners",
-      look: "Look",
-      background: "Background",
-      captionLabel: "Caption (optional)",
-      captionPh: "Greetings from Lake Lucerne",
-      captionStyle: "Caption style",
-      fontCaveat: "Handwriting",
-      fontPatrick: "Hand-printed",
-      fontAmatic: "Tall hand-drawn",
-      fontFredoka: "Rounded & friendly",
-      fontPlayfair: "Elegant",
-      fontPacifico: "Brush script",
-      capAutoColor: "Automatic text colour",
-      capColorLabel: "Text colour",
-      capOutline: "Outline (light edge)",
-      capBox: "Frame around the text",
-      capBoxColorLabel: "Frame colour",
-      capFill: "Fill the frame",
-      capFillColorLabel: "Fill colour",
-      capPlace: "Placement",
-      capTop: "Top (automatic)",
-      capBottom: "Bottom (automatic)",
-      capFloat: "Free over the image",
-      capRotate: "Rotation",
-      capDragHint: "Tip: drag the caption on the image to place it where you like.",
-      saveBtn: "Save as PNG",
-      dropLabel: "Drop photos to add them",
-      notImages: "Those files are not images.",
-      loading: function (v) { return "Loading " + v.n + (v.n === 1 ? " photo…" : " photos…"); },
-      notAdded: function (v) { return v.n + " not added (limit is " + v.max + ")"; },
-      couldNotRead: function (v) { return v.n + " could not be read"; },
-      swapped: function (v) { return "Swapped photo " + v.a + " and photo " + v.b + "."; },
-      undid: "Undid the last change.",
-      selectPhoto: function (v) { return "Select photo " + v.n; },
-      movePhotoEarlier: function (v) { return "Move photo " + v.n + " earlier"; },
-      removePhoto: function (v) { return "Remove photo " + v.n; },
-      movePhotoLater: function (v) { return "Move photo " + v.n + " later"; },
-      undo: "Undo",
-      undoN: function (v) { return "Undo (" + v.n + ")"; },
-      nextArr: "Next arrangement",
-      nextArrN: function (v) { return "Next arrangement (" + v.i + " of " + v.n + ")"; },
-      emptyCanvas: "Add photos to start your postcard",
-      saveFail: "Could not create the image. Try a smaller card size.",
-      saved: function (v) { return "Saved postcard.png (" + v.w + " × " + v.h + " px, 300 dpi at print size)."; },
-      rangeNone: "None",
-      rangeSquare: "Square",
-      swWhite: "White", swSand: "Sand", swBlack: "Black", swNavy: "Navy", swSage: "Sage", swRose: "Rose", swLightBlue: "Light blue",
-      bgOf: function (v) { return "Background " + v.name; },
-      customBg: "Custom background color",
-      aboutH: "Create postcards online for free",
-      aboutP1: "With Grüessli you can design a personal postcard from your own photos in just a few minutes – free, with no sign-up and no watermark. Everything runs right in your browser: your images stay on your device and are never uploaded.",
-      aboutP2: "Add one or more photos, arrange them automatically or by hand, pick a background and caption – then download your finished postcard in A6 format as a PNG, ready to print or to order from a photo service.",
-      stepsH: "How it works",
-      step1: "Add photos – with the button or by dragging them onto the page.",
-      step2: "Adjust layout, background and caption to taste.",
-      step3: "Save as PNG, then print or send it.",
-      whyH: "Why Grüessli?",
-      why1: "Completely free and no account needed.",
-      why2: "Direct A6 download as PNG, with no watermark.",
-      why3: "Your photos stay on your device – nothing is uploaded.",
-      why4: "Works on phone, tablet and computer.",
-      faqH: "Frequently asked questions",
-      faqQ1: "Is Grüessli free?",
-      faqA1: "Yes. Grüessli is completely free, with no account and no watermark. You download your finished postcard directly as a PNG.",
-      faqQ2: "What size is a postcard?",
-      faqA2: "Grüessli creates postcards in the standard A6 size (148 × 105 mm landscape or 105 × 148 mm portrait) – the classic postcard format.",
-      faqQ3: "How do I print the PNG file correctly?",
-      faqA3: "Download the PNG and print it at original size (100 %, no scaling) on A6 photo paper, or have it printed as a postcard by a photo service.",
-      faqQ4: "Do I need to sign up or install anything?",
-      faqA4: "No. Grüessli runs entirely in your browser. Your photos stay on your device and are never uploaded."
-    }
-  };
-  var lang = "de";
-  try { var saved = localStorage.getItem("gruessli-lang"); if (saved === "de" || saved === "en") lang = saved; } catch (e) {}
+  /* i18n strings live in i18n.js (shared with the server, which renders the
+     /de and /en pages from the same table so they can never drift apart). */
+  // The server sets <html lang> per URL, so the URL (not any stored preference)
+  // is the single source of truth for language; trust it here.
+  var lang = (document.documentElement.lang === "en") ? "en" : "de";
   function t(key, vars) {
     var v = (I18N[lang] && I18N[lang][key]);
     if (v == null) v = I18N.de[key];
@@ -1307,6 +1118,8 @@ import { arrange, fallbackRects } from "./layout.js";
   function applyI18n() {
     document.documentElement.lang = lang;
     document.title = t("pageTitle");
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", t("metaDescription"));
     document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
@@ -1323,15 +1136,23 @@ import { arrange, fallbackRects } from "./layout.js";
       b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
     });
   }
-  function setLang(next) {
+  function setLang(next, fromPopstate) {
     if (next !== "de" && next !== "en") return;
     lang = next;
-    try { localStorage.setItem("gruessli-lang", lang); } catch (e) {}
     notice(""); $("saveInfo").textContent = "";
     applyI18n();
+    var canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.setAttribute("href", location.origin + "/" + lang);
+    // Update the address bar in place; a full navigation would reload the app
+    // and throw away the photos the user is working on.
+    if (!fromPopstate) { try { history.pushState({ lang: lang }, "", "/" + lang); } catch (e) {} }
   }
   document.querySelectorAll("#langsw button").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.dataset.lang); });
+  });
+  window.addEventListener("popstate", function () {
+    var l = location.pathname === "/en" ? "en" : "de";
+    if (l !== lang) setLang(l, true);
   });
 
   /* ---------- start ---------- */

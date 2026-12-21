@@ -11,9 +11,9 @@ Two gaps remain: the **apex has no DNS record** (bare `gruessli.ch` → browser
 error), and the **live build is stale** (still shows the old `6 / 20 (examples)`
 label removed in 9f8a55f).
 
-- [ ] Set the gruessli.ch zone **SSL/TLS mode = Full** (match tastenfuchs; not
-      Flexible — avoids a redirect loop since Caddy terminates TLS). *(Verify;
-      edge→tunnel is HTTP so it may be moot, but set it to match tastenfuchs.)*
+- [x] Set the gruessli.ch zone **SSL/TLS mode = Full** (match tastenfuchs; not
+      Flexible — avoids a redirect loop since Caddy terminates TLS). *(Confirmed
+      2026-12-21 in the Cloudflare dashboard: mode = Full, matching tastenfuchs.)*
 - [x] **Fix the apex** `gruessli.ch` — bare domain now serves the app (HTTP 200).
       *(Verified live 2026-12-04.)*
 - [x] Decide **apex vs www**: apex is canonical and `www.gruessli.ch` 301-redirects
@@ -51,11 +51,13 @@ Still open (not doable from the repo / bigger changes):
       `https://gruessli.ch/sitemap.xml`, and use URL inspection to confirm the
       rendered HTML + indexing. This is the main reason it may be "not indexed"
       yet — a new site simply hasn't been crawled/registered.
-- [ ] **hreflang / separate language URLs**: DE/EN is a client-side JS toggle on
-      one URL, so EN can't rank separately. To fix, serve real `/de` and `/en`
-      (server picks the lang, sets `<html lang>` + reciprocal `hreflang` tags)
-      rather than switching in the browser. Architectural — its own task.
-- [ ] A couple of inbound links (the "Signale von aussen") help a brand-new
+- [x] **hreflang / separate language URLs**: now served as real `/de` and `/en`
+      pages, each fully rendered in its language (title, meta, body, JSON-LD) with
+      a self-canonical and the reciprocal `hreflang` cluster (x-default → `/de`).
+      `/` 302-redirects by `Accept-Language`. The in-page toggle still switches
+      without a reload but updates the URL via `history.pushState`. Strings live
+      in `i18n.js`, shared by the browser and the server's SSR.
+- [x] A couple of inbound links (the "Signale von aussen") help a brand-new
       domain get discovered and build trust.
 
 ## Nice-to-have
