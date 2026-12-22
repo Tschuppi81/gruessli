@@ -69,6 +69,32 @@ test('unknown paths return a real 404, not the app', async () => {
   assert.equal(res.status, 404)
 })
 
+test('/friends serves the friends page with followed reciprocal links', async () => {
+  const res = await fetch(base + '/friends')
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('content-type'), /text\/html/)
+  const body = await res.text()
+  assert.match(body, /<link rel="canonical" href="https:\/\/gruessli\.ch\/friends">/)
+  // Both partner links are present and followed (reciprocal — no rel=nofollow).
+  assert.match(body, /href="https:\/\/tastenfuchs\.ch"/)
+  assert.match(body, /href="https:\/\/ix-innovation\.ch"/)
+  assert.doesNotMatch(body, /nofollow/)
+})
+
+test('the friends page: in the sitemap for crawlers, but not linked from the app', async () => {
+  // Listed in the sitemap so crawlers find it and follow its outbound links to
+  // the partners, yet nothing in the app surfaces it to visitors.
+  const sitemap = await (await fetch(base + '/sitemap.xml')).text()
+  assert.match(sitemap, /<loc>https:\/\/gruessli\.ch\/friends<\/loc>/)
+  const de = await (await fetch(base + '/de')).text()
+  const en = await (await fetch(base + '/en')).text()
+  assert.doesNotMatch(de, /href="\/friends"/)
+  assert.doesNotMatch(en, /href="\/friends"/)
+  // The friends page links only outward, never back into the app.
+  const friends = await (await fetch(base + '/friends')).text()
+  assert.doesNotMatch(friends, /href="\/"/)
+})
+
 test('the bare home negotiates language and redirects (302, Vary)', async () => {
   // Redirects are not followed, so we see the 302 itself.
   const en = await fetch(base + '/', { redirect: 'manual', headers: { 'accept-language': 'en-US,en;q=0.9' } })

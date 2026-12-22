@@ -76,6 +76,13 @@ const I18N_JS = readFileSync(join(__dirname, 'i18n.js'))
 const INDEX_TEMPLATE = readFileSync(join(__dirname, 'index.html'), 'utf8')
   .replaceAll('__APP_VERSION__', VERSION)
 
+// Standalone /friends page: a small German-only link-exchange page for
+// webmasters (not surfaced to visitors). Its outbound links are reciprocal —
+// the linked sites link back to us — so they are plain followed links, not
+// nofollow.
+const FRIENDS_HTML = readFileSync(join(__dirname, 'friends.html'), 'utf8')
+  .replaceAll('__ORIGIN__', ORIGIN)
+
 // Escape text / attribute values spliced into the HTML from the string table.
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;')
@@ -212,6 +219,11 @@ ${['de', 'en'].map((lang) => `  <url>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>`).join('\n')}
+  <url>
+    <loc>${ORIGIN}/friends</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
 `
 
@@ -304,6 +316,16 @@ const server = createServer(async (req, res) => {
   if (url === '/de' || url === '/en') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     return res.end(PAGES[url.slice(1)])
+  }
+
+  // Reciprocal-links page. Nothing in the app links to it (it is not surfaced to
+  // visitors), but it IS listed in the sitemap so crawlers reach it and follow
+  // its outbound links to the partner sites — passing link value to them without
+  // the app itself carrying those links. It deliberately links only outward, not
+  // back into the app.
+  if (url === '/friends') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+    return res.end(FRIENDS_HTML)
   }
 
   // The bare home and legacy /index.html negotiate the visitor's language and
